@@ -1,0 +1,12 @@
+# runtime settings written by the app
+countdown-tool.ini
+
+# self-test output
+selftest-result.txt
+
+# build leftovers
+bin/
+obj/
+.vs/
+*.user
+*.suo
