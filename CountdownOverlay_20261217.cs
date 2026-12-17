@@ -950,10 +950,12 @@ namespace CountdownOverlay
 
         // ---------------- full-screen covers ----------------
 
-        // Open one cover on every monitor, each animating from the small
-        // window's current rectangle to the full monitor area so that a timer
-        // finishing in a projected (mirrored or extended) setup still blocks
-        // every display, not only the laptop's primary screen.
+        // Open the finish cover ONLY on the screen the timer card lives on.
+        // - Duplicate/mirror mode: every display mirrors that same screen, so
+        //   the audience sees the cover on the projector automatically.
+        // - Extended mode: place the card on the projector (right-click
+        //   "放到屏幕"); at zero ONLY that screen is covered and the laptop
+        //   screen stays untouched.
         private void LaunchCovers()
         {
             if (_coversActive) return;
@@ -963,27 +965,19 @@ namespace CountdownOverlay
             this.Invalidate();
 
             Rectangle small = this.Bounds;
-            foreach (Screen screen in Screen.AllScreens)
+            Screen screen = Screen.FromRectangle(small);
+            Rectangle target = screen.Bounds;
+            Rectangle from = target.IntersectsWith(small)
+                ? small
+                : new Rectangle(target.X + (target.Width - 360) / 2,
+                                target.Y + (target.Height - 200) / 2, 360, 200);
+            try
             {
-                Rectangle target = screen.Bounds;
-                Rectangle from;
-                if (target.IntersectsWith(small))
-                {
-                    from = small;
-                }
-                else
-                {
-                    from = new Rectangle(target.X + (target.Width - 360) / 2,
-                                         target.Y + (target.Height - 200) / 2, 360, 200);
-                }
-                try
-                {
-                    CoverForm cover = new CoverForm(from, target);
-                    _covers.Add(cover);
-                    cover.Show(this);
-                }
-                catch { }
+                CoverForm cover = new CoverForm(from, target);
+                _covers.Add(cover);
+                cover.Show(this);
             }
+            catch { }
         }
 
         private void TeardownCovers()
